@@ -2,9 +2,37 @@
 
 This project is for DevOps 1 (STDE202). Its objective is to deploy a simple web application on Ubuntu 24.04 and document how to install, run, secure, monitor, and troubleshoot it.
 
-## Planned setup
+## Run locally
 
-- Build a Flask application with a `/health` endpoint and serve it with Gunicorn.
+From the project directory, use the existing `.venv`. If you are setting up a new checkout, create it first with `python3 -m venv .venv`.
+
+```bash
+.venv/bin/python -m pip install -r app/requirements.txt
+.venv/bin/gunicorn --chdir app --bind 127.0.0.1:5000 app:app
+```
+
+In another terminal, check the welcome page, the JSON health response, and the listening port.
+
+```bash
+curl -i http://127.0.0.1:5000/
+curl -i http://127.0.0.1:5000/health
+ss -ltn 'sport = :5000'
+```
+
+Both routes should return HTTP 200. The health response should be `{"status":"healthy"}`. Press Ctrl+C in the Gunicorn terminal when finished.
+
+To change the welcome page title, copy the example settings and start Gunicorn again. Edit `APP_TITLE` in the local file as needed.
+
+```bash
+cp -n configs/app.env.example configs/app.env
+set -a
+source configs/app.env
+set +a
+.venv/bin/gunicorn --chdir app --bind 127.0.0.1:5000 app:app
+```
+
+## Planned deployment
+
 - Run the application as a dedicated user under systemd and use Nginx as a reverse proxy.
 - Use OpenSSH with key authentication and UFW to manage incoming access.
 - Write Bash scripts to set up the server and monitor resource usage and application health.
@@ -19,5 +47,3 @@ This project is for DevOps 1 (STDE202). Its objective is to deploy a simple web 
 | `scripts/` | Server setup and monitoring scripts |
 | `configs/` | Service and reverse proxy configuration |
 | `docs/` | Verification notes, troubleshooting, and the final report |
-
-Phase 1 adds the project structure and this README. The application and deployment work are planned for later phases.
