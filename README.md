@@ -33,6 +33,8 @@ set +a
 
 ## Planned deployment
 
+See [server preparation](docs/phase-3-server-preparation.md) for the deployment directory, service account, and permissions.
+
 - Run the application as a dedicated user under systemd and use Nginx as a reverse proxy.
 - Use OpenSSH with key authentication and UFW to manage incoming access.
 - Write Bash scripts to set up the server and monitor resource usage and application health.
