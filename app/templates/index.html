@@ -23,14 +23,30 @@
     }
 
     h1 { margin-top: 0; }
-    strong { color: #14633b; }
+
+    hr {
+      margin: 1.25rem 0;
+      border: 0;
+      border-top: 1px solid #cbd5e1;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 0.15rem 0.65rem;
+      border-radius: 1rem;
+      background: #dcfce7;
+      color: #14633b;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
   <main>
     <h1>{{ title }}</h1>
-    <p>Application status: <strong>Running</strong></p>
-    <a href="{{ url_for('health') }}">View health endpoint</a>
+    <p>A web application deployed on Ubuntu using Flask, Gunicorn, systemd and Nginx.</p>
+    <hr>
+    <p>Application status: <span class="status-badge">Running</span></p>
+    <a href="{{ url_for('health') }}">View Health Endpoint</a>
   </main>
 </body>
 </html>

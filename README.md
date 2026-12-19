@@ -37,9 +37,12 @@ See [server preparation](docs/phase-3-server-preparation.md) for the deployment 
 
 The systemd service runs Gunicorn as `webapp` from a separate virtual environment under `/opt/devops`. It loads `/opt/devops/app.env` and listens on `127.0.0.1:5000`. See [deployment with Gunicorn and systemd](docs/phase-4-deployment.md) for the installation commands and verification results.
 
+### Nginx reverse proxy
+
+After [enabling the Nginx site](docs/phase-5-nginx.md), open [the welcome page](http://devops.localhost/) or [the health endpoint](http://devops.localhost/health). Requests go from the browser to Nginx on port 80, then to Gunicorn and Flask at `127.0.0.1:5000`. The deployed welcome page title comes from `APP_TITLE` in `/opt/devops/app.env`.
+
 ## Planned work
 
-- Use Nginx as a reverse proxy.
 - Use OpenSSH with key authentication and UFW to manage incoming access.
 - Write Bash scripts to set up the server and monitor resource usage and application health.
 - Develop in WSL 2 and verify the setup script on a fresh Ubuntu 24.04 VM.
