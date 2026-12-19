@@ -31,11 +31,15 @@ set +a
 .venv/bin/gunicorn --chdir app --bind 127.0.0.1:5000 app:app
 ```
 
-## Planned deployment
+## Server deployment
 
 See [server preparation](docs/phase-3-server-preparation.md) for the deployment directory, service account, and permissions.
 
-- Run the application as a dedicated user under systemd and use Nginx as a reverse proxy.
+The systemd service runs Gunicorn as `webapp` from a separate virtual environment under `/opt/devops`. It loads `/opt/devops/app.env` and listens on `127.0.0.1:5000`. See [deployment with Gunicorn and systemd](docs/phase-4-deployment.md) for the installation commands and verification results.
+
+## Planned work
+
+- Use Nginx as a reverse proxy.
 - Use OpenSSH with key authentication and UFW to manage incoming access.
 - Write Bash scripts to set up the server and monitor resource usage and application health.
 - Develop in WSL 2 and verify the setup script on a fresh Ubuntu 24.04 VM.

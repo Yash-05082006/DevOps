@@ -1,0 +1,15 @@
+[Unit]
+Description=DevOps Flask application
+
+[Service]
+User=webapp
+Group=webapp
+WorkingDirectory=/opt/devops/app
+EnvironmentFile=/opt/devops/app.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/devops/.venv/bin/gunicorn --bind 127.0.0.1:5000 --no-control-socket app:app
+Restart=on-failure
+RestartSec=2s
+
+[Install]
+WantedBy=multi-user.target
