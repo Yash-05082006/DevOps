@@ -55,7 +55,7 @@ Run `./scripts/monitor.sh` from WSL to check CPU, memory, disk, and application 
 
 ## Troubleshooting
 
-The [failure recovery guide](docs/phase-9-troubleshooting.md) records a controlled Gunicorn stop, the resulting Nginx 502 and monitoring warning, and the checks that confirmed both routes recovered. Run `./scripts/setup.sh --check` to verify the current service state and both routes through Nginx.
+The [failure recovery guide](docs/phase-9-troubleshooting.md) records recovery on the WSL test host. Use the [fresh VM evidence checklist](docs/phase-8-setup.md#fresh-vm-evidence-checklist) when repeating the deployment from a release tag.
 
 ## Planned work
 
