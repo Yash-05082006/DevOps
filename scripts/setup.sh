@@ -49,7 +49,7 @@ ensure_packages() {
     mapfile -t missing < <(missing_packages)
     if (( ${#missing[@]} > 0 )); then
         apt-get update
-        apt-get install -y -- "${missing[@]}"
+        apt-get install -y --no-install-recommends -- "${missing[@]}"
     else
         note "Required packages are already installed."
     fi

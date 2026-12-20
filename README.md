@@ -1,82 +1,66 @@
 # DevOps 1 End-Term Project
 
-This project is for DevOps 1 (STDE202). Its objective is to deploy a simple web application on Ubuntu 24.04 and document how to install, run, secure, monitor, and troubleshoot it.
+A small Flask application for DevOps 1 (STDE202). The project shows how to deploy a web service on Ubuntu 24.04, manage it with systemd, protect inbound access, monitor health, and recover from a failed application process.
 
-## Run locally
+```mermaid
+flowchart LR
+    Client["Browser or curl"] -->|"HTTP over TCP port 80"| Nginx["Nginx reverse proxy"]
+    Nginx -->|"HTTP over loopback, port 5000"| Gunicorn["Gunicorn as webapp"]
+    Gunicorn -->|"WSGI"| Flask["Flask: / and /health"]
+    Systemd["systemd"] -->|"Starts and supervises"| Gunicorn
+    Monitor["monitor.sh"] -->|"GET /health"| Nginx
+```
 
-From the project directory, use the existing `.venv`. If you are setting up a new checkout, create it first with `python3 -m venv .venv`.
+| Path | Contents |
+| --- | --- |
+| `app/` | Flask routes, HTML template, and pinned Flask and Gunicorn versions |
+| `configs/` | systemd unit, Nginx site, SSH settings, and example environment |
+| `scripts/` | Bash setup and monitoring |
+| `docs/` | Phase guides, verification evidence, and the assignment report |
+
+## Run in development
+
+From the checkout, create or reuse the local virtual environment. Port 5001 keeps the development run separate from the deployed Gunicorn listener.
 
 ```bash
+python3 -m venv .venv
 .venv/bin/python -m pip install -r app/requirements.txt
-.venv/bin/gunicorn --chdir app --bind 127.0.0.1:5000 app:app
-```
-
-In another terminal, check the welcome page, the JSON health response, and the listening port.
-
-```bash
-curl -i http://127.0.0.1:5000/
-curl -i http://127.0.0.1:5000/health
-ss -ltn 'sport = :5000'
-```
-
-Both routes should return HTTP 200. The health response should be `{"status":"healthy"}`. Press Ctrl+C in the Gunicorn terminal when finished.
-
-To change the welcome page title, copy the example settings and start Gunicorn again. Edit `APP_TITLE` in the local file as needed.
-
-```bash
-cp -n configs/app.env.example configs/app.env
+test -e configs/app.env || cp configs/app.env.example configs/app.env
 set -a
 source configs/app.env
 set +a
-.venv/bin/gunicorn --chdir app --bind 127.0.0.1:5000 app:app
+.venv/bin/gunicorn --chdir app --bind 127.0.0.1:5001 --no-control-socket app:app
 ```
 
-## Server deployment
+In another terminal, run `curl -i http://127.0.0.1:5001/` and `curl -i http://127.0.0.1:5001/health`. Both should return HTTP 200. Press Ctrl+C in the Gunicorn terminal to stop the development run.
 
-See [server preparation](docs/phase-3-server-preparation.md) for the deployment directory, service account, and permissions.
+## Deploy on Ubuntu 24.04
 
-The systemd service runs Gunicorn as `webapp` from a separate virtual environment under `/opt/devops`. It loads `/opt/devops/app.env` and listens on `127.0.0.1:5000`. See [deployment with Gunicorn and systemd](docs/phase-4-deployment.md) for the installation commands and verification results.
+Follow the [setup guide](docs/phase-8-setup.md) from an administrator account. Run `sudo ./scripts/setup.sh --deploy` to install missing packages and set up `/opt/devops`, the separate virtual environment, systemd, and Nginx. Root owns the deployed code and dependencies. The locked `webapp` account can read and run the application. systemd loads `/opt/devops/app.env`, where `APP_TITLE` sets the page title.
 
-### Nginx reverse proxy
+Fresh Ubuntu 24.04.5 VM tests verified deployment, repeat execution, and access from outside the guest. The [verification record](docs/phase-11-verification.md#fresh-ubuntu-vm-and-report-checks) includes the results for the original release and the refined installer.
 
-After [enabling the Nginx site](docs/phase-5-nginx.md), open [the welcome page](http://devops.localhost/) or [the health endpoint](http://devops.localhost/health). Requests go from the browser to Nginx on port 80, then to Gunicorn and Flask at `127.0.0.1:5000`. The deployed welcome page title comes from `APP_TITLE` in `/opt/devops/app.env`.
+Verify a key login from a separate SSH session, then run `sudo ./scripts/setup.sh --secure "$SSH_CONNECTION"` from that session. The script checks that SSH accepted a public key before applying the policy. UFW denies incoming traffic by default, allows outgoing traffic, and allows inbound TCP ports 22, 80, and 443. Port 443 has no HTTPS listener. See the [SSH and firewall guide](docs/phase-6-security.md) for commands and WSL NAT limits.
 
-### Networking and server security
+## Verify and monitor
 
-SSH uses public key authentication. UFW allows inbound TCP ports 22, 80, and 443. Port 443 is reserved for future HTTPS, and Gunicorn is reachable on loopback only. See the [SSH and firewall guide](docs/phase-6-security.md) for the verification results and WSL NAT limits.
-
-## Health monitoring
-
-Run `./scripts/monitor.sh` from WSL to check CPU, memory, disk, and application health through Nginx. The script prints timestamped results and appends them to `logs/monitor.log`. See the [monitoring guide](docs/phase-7-monitoring.md) for threshold overrides and verification results.
-
-## Automated setup
-
-`scripts/setup.sh` deploys the application on Ubuntu 24.04, sets up Nginx, and applies SSH and UFW settings from a verified key login. Deployment and security setup were each verified twice on WSL. Fresh VM testing is still pending. See the [setup guide](docs/phase-8-setup.md) for the procedure and results. Use `./scripts/setup.sh --check` to verify an existing deployment without sudo.
-
-## Troubleshooting
-
-Start with the live checks below when the site is unavailable. For an Nginx 502, check whether Gunicorn is listening on port 5000 and inspect its journal before changing Nginx. The [failure recovery guide](docs/phase-9-troubleshooting.md) shows this diagnosis with actual outputs.
+On the deployed host, run:
 
 ```bash
 ./scripts/setup.sh --check
-systemctl status nginx.service webapp.service --no-pager
-ss -ltn '( sport = :80 or sport = :5000 )'
-journalctl -u webapp.service -n 15 --no-pager
+curl --resolve devops.localhost:80:127.0.0.1 -i http://devops.localhost/health
+ss -ltn '( sport = :22 or sport = :80 or sport = :443 or sport = :5000 )'
+ping -c 2 1.1.1.1
+dig github.com A
+./scripts/monitor.sh
 ```
 
-## Planned work
+Open the [welcome page](http://devops.localhost/) or the [health endpoint](http://devops.localhost/health) from the WSL host with localhost forwarding. The health route returns `{"status":"healthy"}`. From another machine, use the server IP in the curl command's `--resolve` value to preserve the Nginx site name.
 
-- Verify the automated setup on a fresh Ubuntu 24.04 VM using the [fresh VM evidence checklist](docs/phase-8-setup.md#fresh-vm-evidence-checklist).
+The [monitor](docs/phase-7-monitoring.md) checks CPU, memory, disk, and HTTP health. Defaults are 80% CPU, 80% memory, and 85% disk. It appends timestamped results to `logs/monitor.log`.
 
-## Git workflow and release
+For an HTTP 502, inspect `systemctl status webapp.service`, `journalctl -u webapp.service`, port 5000, and `/var/log/nginx/devops-error.log`. The [recovery guide](docs/phase-9-troubleshooting.md) records a controlled outage and the checks that confirmed recovery.
 
-The [Git workflow guide](docs/phase-10-git-workflow.md) records both pull requests, the README conflict and its resolution, and the `v1.0` release checks.
+## Git and assignment evidence
 
-## Project structure
-
-| Path | Purpose |
-| --- | --- |
-| `app/` | Flask application code |
-| `scripts/` | Server setup and monitoring scripts |
-| `configs/` | Service and reverse proxy configuration |
-| `docs/` | Verification notes, troubleshooting, and the final report |
+The [Git workflow guide](docs/phase-10-git-workflow.md) records both merged feature pull requests, the README conflict resolution, and the annotated `v1.0` tag. See the [assignment checklist](docs/phase-11-verification.md) for verification by requirement and the [Word report](docs/devops-end-term-report.docx) for the submission document.

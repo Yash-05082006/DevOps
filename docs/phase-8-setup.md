@@ -12,16 +12,19 @@ The deployment uses a separate, root-managed virtual environment under `/opt/dev
 
 ## Reproduce on a fresh VM
 
-1. Start a fresh Ubuntu 24.04 VM with a local console, internet access, and a non-root administrator with sudo. Install Git for the initial checkout if needed, then clone the project from its existing GitHub repository.
+1. Start a fresh Ubuntu 24.04 VM with a local console, internet access, and a non-root administrator with sudo. Install Git for the initial checkout if needed. Use the authenticated repository or transfer a Git bundle of the release when the VM has no GitHub credentials.
 
    ```bash
    sudo apt-get update
-   sudo apt-get install -y git
+   sudo apt-get install -y --no-install-recommends git
    git clone https://github.com/Yash-05082006/DevOps.git
    cd DevOps
+   git rev-parse HEAD
    sudo ./scripts/setup.sh --deploy
    ./scripts/setup.sh --check
    ```
+
+   To verify the current submission without copying GitHub credentials, create a bundle in the existing checkout with `git bundle create /tmp/devops.bundle refs/heads/main refs/tags/v1.0`. Transfer it to the guest home directory with `scp` using the VM administrator's public key login. Replace the GitHub clone command with `git clone --branch main ~/devops.bundle DevOps`. To verify the earlier release instead, check out `v1.0` in the guest before running setup.
 
 2. Add your workstation's **public** SSH key to the VM administrator account using the provisioning method or the VM console. Keep the private key on the workstation. Open a second session from the workstation using public key authentication. Replace `ADMIN` and `VM_IP` with your administrator name and VM address. Verify the VM host key on the console before trusting it from the workstation.
 
@@ -104,4 +107,4 @@ Both `--deploy` executions succeeded. Nginx stayed on PID `284` and Gunicorn sta
 
 Both `--secure` executions verified a public key login before applying settings. The final UFW check showed no duplicate rules. The final setup check confirmed active services and HTTP 200 from both routes through Nginx.
 
-Fresh Ubuntu 24.04 VM reproducibility testing is still pending. These results cover repeat execution on the existing WSL deployment.
+These Phase 8 results cover repeat execution on the existing WSL deployment. See [final verification](phase-11-verification.md) for the separate Ubuntu VM evidence.

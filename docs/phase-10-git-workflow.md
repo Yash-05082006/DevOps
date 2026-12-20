@@ -53,7 +53,7 @@ Nginx and webapp are active and enabled. SSH is available.
 Nginx: homepage HTTP 200, health HTTP 200 {"status":"healthy"}
 ```
 
-The monitor reported CPU 0%, memory 11%, disk 1%, and a healthy HTTP 200 response. Fresh Ubuntu VM testing remains pending.
+The monitor reported CPU 0%, memory 11%, disk 1%, and a healthy HTTP 200 response. Fresh Ubuntu VM testing was pending when the tag was created. See [final verification](phase-11-verification.md) for the later VM results.
 
 The annotated [v1.0 tag](https://github.com/Yash-05082006/DevOps/tree/v1.0) marks the verified `main` revision with this workflow record. The release check compares the remote tag's commit with local `main`.
 
