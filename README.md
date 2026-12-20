@@ -49,10 +49,13 @@ SSH uses public key authentication. UFW allows inbound TCP ports 22, 80, and 443
 
 Run `./scripts/monitor.sh` from WSL to check CPU, memory, disk, and application health through Nginx. The script prints timestamped results and appends them to `logs/monitor.log`. See the [monitoring guide](docs/phase-7-monitoring.md) for threshold overrides and verification results.
 
+## Automated setup
+
+`scripts/setup.sh` deploys the application on Ubuntu 24.04, sets up Nginx, and applies SSH and UFW settings from a verified key login. Deployment and security setup were each verified twice on WSL. Fresh VM testing is still pending. See the [setup guide](docs/phase-8-setup.md) for the procedure and results. Use `./scripts/setup.sh --check` to verify an existing deployment without sudo.
+
 ## Planned work
 
-- Write a Bash script to set up the server on a fresh VM.
-- Develop in WSL 2 and verify the setup script on a fresh Ubuntu 24.04 VM.
+- Verify the automated setup on a fresh Ubuntu 24.04 VM.
 - Track project changes, reviews, and releases with Git and GitHub.
 
 ## Project structure
