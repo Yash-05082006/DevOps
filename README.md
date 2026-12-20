@@ -46,7 +46,7 @@ In another terminal, run `curl -i http://127.0.0.1:5001/` and `curl -i http://12
 2. Confirm public key login as the administrator. From that SSH session, run `sudo ./scripts/setup.sh --secure "$SSH_CONNECTION"`. The script verifies the key login before it disables password and keyboard-interactive authentication and applies UFW rules.
 3. Run `./scripts/setup.sh --check` to verify the listeners and both HTTP routes.
 
-Root owns the deployed files and dependencies. The locked `webapp` account can read and run the application. systemd loads `APP_TITLE` from `/opt/devops/app.env`. UFW denies incoming traffic by default and allows outgoing traffic. See the [setup guide](docs/phase-8-setup.md), [service guide](docs/phase-4-deployment.md), and [SSH and firewall guide](docs/phase-6-security.md).
+Root owns the deployed files and dependencies. The locked `webapp` account can read and run the application. systemd loads `APP_TITLE` from `/opt/devops/app.env`. UFW denies incoming traffic by default and allows outgoing traffic. See the [setup guide](docs/phase-08-setup.md), [service guide](docs/phase-04-deployment.md), and [SSH and firewall guide](docs/phase-06-security.md).
 
 ## Verify and monitor
 
@@ -63,9 +63,9 @@ dig github.com A
 
 Open the [welcome page](http://devops.localhost/) or the [health endpoint](http://devops.localhost/health) from the WSL host with localhost forwarding. The health route returns `{"status":"healthy"}`. From another machine, use the server IP in the curl command's `--resolve` value to preserve the Nginx site name.
 
-The [monitor](docs/phase-7-monitoring.md) checks CPU, memory, disk, and HTTP health. Defaults are 80% CPU, 80% memory, and 85% disk. It appends timestamped results to `logs/monitor.log`.
+The [monitor](docs/phase-07-monitoring.md) checks CPU, memory, disk, and HTTP health. Defaults are 80% CPU, 80% memory, and 85% disk. It appends timestamped results to `logs/monitor.log`.
 
-For an HTTP 502, check whether `webapp.service` is active and port 5000 has a listener. Use `journalctl -u webapp.service` and `/var/log/nginx/devops-error.log` to confirm where the request failed. The [recovery guide](docs/phase-9-troubleshooting.md) records the controlled outage, monitor warning, startup delay, and recovery.
+For an HTTP 502, check whether `webapp.service` is active and port 5000 has a listener. Use `journalctl -u webapp.service` and `/var/log/nginx/devops-error.log` to confirm where the request failed. The [recovery guide](docs/phase-09-troubleshooting.md) records the controlled outage, monitor warning, startup delay, and recovery.
 
 | Environment | Verified results |
 | --- | --- |
@@ -76,4 +76,4 @@ For an HTTP 502, check whether `webapp.service` is active and port 5000 has a li
 
 The [Git workflow guide](docs/phase-10-git-workflow.md) records both merged feature pull requests and the resolved README conflict. The annotated `v1.0` tag points to the release commit `e8c52ff`. The later Phase 11 verification commit is `da2a1ad`, and current `main` includes the documentation refinements.
 
-See the [assignment checklist](docs/phase-11-verification.md) for evidence by requirement and the [six-page Word report](docs/devops-end-term-report.docx) for the submission.
+See the [assignment checklist](docs/phase-11-verification.md) for evidence by requirement and the local six-page Word report at `docs/devops-end-term-report.docx` for the submission. The report is kept outside Git tracking.

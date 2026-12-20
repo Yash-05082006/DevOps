@@ -41,7 +41,7 @@ The deployment uses a separate, root-managed virtual environment under `/opt/dev
    ./scripts/setup.sh --check
    ```
 
-4. Open a fresh SSH connection from the workstation to verify key login. Use the rejection test in the [Phase 6 guide](phase-6-security.md) with the VM username, address, and client key. From the workstation, verify port 80 and Nginx routing using the VM IP in `--resolve`.
+4. Open a fresh SSH connection from the workstation to verify key login. Use the rejection test in the [Phase 6 guide](phase-06-security.md) with the VM username, address, and client key. From the workstation, verify port 80 and Nginx routing using the VM IP in `--resolve`.
 
    ```bash
    curl --resolve devops.localhost:80:VM_IP -fsS http://devops.localhost/

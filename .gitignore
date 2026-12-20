@@ -34,3 +34,6 @@ id_ed25519*
 # Local editor and agent files
 .agents/
 .codex/
+
+# Local assignment submission
+/docs/devops-end-term-report.docx
