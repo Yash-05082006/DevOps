@@ -1,15 +1,21 @@
 # DevOps 1 End-Term Project
 
-A small Flask application for DevOps 1 (STDE202). The project shows how to deploy a web service on Ubuntu 24.04, manage it with systemd, protect inbound access, monitor health, and recover from a failed application process.
+A small Flask application for DevOps 1 (STDE202). The project demonstrates deployment on Ubuntu 24.04, process supervision, network security, monitoring, failure recovery, and repeatable setup. The application serves a welcome page at `/` and reports health at `/health`.
 
 ```mermaid
 flowchart LR
-    Client["Browser or curl"] -->|"HTTP over TCP port 80"| Nginx["Nginx reverse proxy"]
-    Nginx -->|"HTTP over loopback, port 5000"| Gunicorn["Gunicorn as webapp"]
-    Gunicorn -->|"WSGI"| Flask["Flask: / and /health"]
-    Systemd["systemd"] -->|"Starts and supervises"| Gunicorn
-    Monitor["monitor.sh"] -->|"GET /health"| Nginx
+    Client["Browser, curl, or SSH client"] --> Ufw
+    subgraph Server["Ubuntu 24.04 server"]
+        Ufw["UFW inbound firewall"] -->|"HTTP TCP 80"| Nginx["Nginx reverse proxy"]
+        Ufw -->|"SSH TCP 22"| Ssh["OpenSSH public key login"]
+        Nginx -->|"HTTP to 127.0.0.1:5000"| Gunicorn["Gunicorn as webapp"]
+        Gunicorn -->|"WSGI"| Flask["Flask: / and /health"]
+        Systemd["systemd"] -.->|"Supervises"| Gunicorn
+        Monitor["Bash monitor.sh"] -.->|"GET /health"| Nginx
+    end
 ```
+
+The firewall also permits TCP 443 for HTTPS. There is no HTTPS listener or certificate configured. Bash automates setup and monitoring. Git and GitHub preserve the change history.
 
 | Path | Contents |
 | --- | --- |
@@ -34,13 +40,13 @@ set +a
 
 In another terminal, run `curl -i http://127.0.0.1:5001/` and `curl -i http://127.0.0.1:5001/health`. Both should return HTTP 200. Press Ctrl+C in the Gunicorn terminal to stop the development run.
 
-## Deploy on Ubuntu 24.04
+## Deploy and secure Ubuntu 24.04
 
-Follow the [setup guide](docs/phase-8-setup.md) from an administrator account. Run `sudo ./scripts/setup.sh --deploy` to install missing packages and set up `/opt/devops`, the separate virtual environment, systemd, and Nginx. Root owns the deployed code and dependencies. The locked `webapp` account can read and run the application. systemd loads `/opt/devops/app.env`, where `APP_TITLE` sets the page title.
+1. Run `sudo ./scripts/setup.sh --deploy` from the checkout to install required packages and configure `/opt/devops`, the deployment virtual environment, systemd, and Nginx.
+2. Confirm public key login as the administrator. From that SSH session, run `sudo ./scripts/setup.sh --secure "$SSH_CONNECTION"`. The script verifies the key login before it disables password and keyboard-interactive authentication and applies UFW rules.
+3. Run `./scripts/setup.sh --check` to verify the listeners and both HTTP routes.
 
-Fresh Ubuntu 24.04.5 VM tests verified deployment, repeat execution, and access from outside the guest. The [verification record](docs/phase-11-verification.md#fresh-ubuntu-vm-and-report-checks) includes the results for the original release and the refined installer.
-
-Verify a key login from a separate SSH session, then run `sudo ./scripts/setup.sh --secure "$SSH_CONNECTION"` from that session. The script checks that SSH accepted a public key before applying the policy. UFW denies incoming traffic by default, allows outgoing traffic, and allows inbound TCP ports 22, 80, and 443. Port 443 has no HTTPS listener. See the [SSH and firewall guide](docs/phase-6-security.md) for commands and WSL NAT limits.
+Root owns the deployed files and dependencies. The locked `webapp` account can read and run the application. systemd loads `APP_TITLE` from `/opt/devops/app.env`. UFW denies incoming traffic by default and allows outgoing traffic. See the [setup guide](docs/phase-8-setup.md), [service guide](docs/phase-4-deployment.md), and [SSH and firewall guide](docs/phase-6-security.md).
 
 ## Verify and monitor
 
@@ -59,8 +65,15 @@ Open the [welcome page](http://devops.localhost/) or the [health endpoint](http:
 
 The [monitor](docs/phase-7-monitoring.md) checks CPU, memory, disk, and HTTP health. Defaults are 80% CPU, 80% memory, and 85% disk. It appends timestamped results to `logs/monitor.log`.
 
-For an HTTP 502, inspect `systemctl status webapp.service`, `journalctl -u webapp.service`, port 5000, and `/var/log/nginx/devops-error.log`. The [recovery guide](docs/phase-9-troubleshooting.md) records a controlled outage and the checks that confirmed recovery.
+For an HTTP 502, check whether `webapp.service` is active and port 5000 has a listener. Use `journalctl -u webapp.service` and `/var/log/nginx/devops-error.log` to confirm where the request failed. The [recovery guide](docs/phase-9-troubleshooting.md) records the controlled outage, monitor warning, startup delay, and recovery.
+
+| Environment | Verified results |
+| --- | --- |
+| Existing WSL 2 deployment | Both routes returned HTTP 200. The monitor reported healthy. Prior checks verified permissions, SSH and UFW, networking, and recovery. External inbound filtering on WSL was outside the test. |
+| Two clean Ubuntu 24.04.5 VMs | The original release and refined installer passed clean deployment, repeat execution, SSH and UFW checks, and HTTP access from outside the guests. |
 
 ## Git and assignment evidence
 
-The [Git workflow guide](docs/phase-10-git-workflow.md) records both merged feature pull requests, the README conflict resolution, and the annotated `v1.0` tag. See the [assignment checklist](docs/phase-11-verification.md) for verification by requirement and the [Word report](docs/devops-end-term-report.docx) for the submission document.
+The [Git workflow guide](docs/phase-10-git-workflow.md) records both merged feature pull requests and the resolved README conflict. The annotated `v1.0` tag points to the release commit `e8c52ff`. The later Phase 11 verification commit is `da2a1ad`, and current `main` includes the documentation refinements.
+
+See the [assignment checklist](docs/phase-11-verification.md) for evidence by requirement and the [six-page Word report](docs/devops-end-term-report.docx) for the submission.
