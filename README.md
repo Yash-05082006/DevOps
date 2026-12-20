@@ -55,11 +55,18 @@ Run `./scripts/monitor.sh` from WSL to check CPU, memory, disk, and application 
 
 ## Troubleshooting
 
-The [failure recovery guide](docs/phase-9-troubleshooting.md) records recovery on the WSL test host. Use the [fresh VM evidence checklist](docs/phase-8-setup.md#fresh-vm-evidence-checklist) when repeating the deployment from a release tag.
+Start with the live checks below when the site is unavailable. For an Nginx 502, check whether Gunicorn is listening on port 5000 and inspect its journal before changing Nginx. The [failure recovery guide](docs/phase-9-troubleshooting.md) shows this diagnosis with actual outputs.
+
+```bash
+./scripts/setup.sh --check
+systemctl status nginx.service webapp.service --no-pager
+ss -ltn '( sport = :80 or sport = :5000 )'
+journalctl -u webapp.service -n 15 --no-pager
+```
 
 ## Planned work
 
-- Verify the automated setup on a fresh Ubuntu 24.04 VM.
+- Verify the automated setup on a fresh Ubuntu 24.04 VM using the [fresh VM evidence checklist](docs/phase-8-setup.md#fresh-vm-evidence-checklist).
 - Track project changes, reviews, and releases with Git and GitHub.
 
 ## Project structure
