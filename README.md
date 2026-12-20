@@ -66,7 +66,7 @@ journalctl -u webapp.service -n 15 --no-pager
 
 ## Planned work
 
-- Verify the automated setup on a fresh Ubuntu 24.04 VM.
+- Verify the automated setup on a fresh Ubuntu 24.04 VM using the [fresh VM evidence checklist](docs/phase-8-setup.md#fresh-vm-evidence-checklist).
 - Track project changes, reviews, and releases with Git and GitHub.
 
 ## Project structure

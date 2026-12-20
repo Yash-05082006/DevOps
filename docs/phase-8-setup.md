@@ -47,6 +47,17 @@ The deployment uses a separate, root-managed virtual environment under `/opt/dev
 
 5. Run `--deploy` again and compare the service PIDs before and after. Run `--secure` from a verified SSH session again to check that the firewall rules have no duplicates. Save the results and note the VM image and Ubuntu version.
 
+## Fresh VM evidence checklist
+
+Check out the release tag you intend to verify before running setup. Record the exact revision with `git rev-parse HEAD` and keep the following evidence from that VM:
+
+- VM image, Ubuntu version, and setup commands with their exit results.
+- A successful `./scripts/setup.sh --check`, plus the two HTTP responses from a separate client.
+- SSH key login and password rejection, active UFW rules, and the repeat deployment results.
+- Any setup failure and its resolution. Keep credentials and key material out of the evidence.
+
+Record WSL and fresh VM results separately. The WSL run does not verify package installation or inbound access on a clean VM.
+
 ## WSL verification
 
 `bash -n scripts/setup.sh` passed. The apply modes rejected calls without root. Two read-only runs returned:
