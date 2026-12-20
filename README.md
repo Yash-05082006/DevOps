@@ -45,8 +45,13 @@ After [enabling the Nginx site](docs/phase-5-nginx.md), open [the welcome page](
 
 SSH uses public key authentication. UFW allows inbound TCP ports 22, 80, and 443. Port 443 is reserved for future HTTPS, and Gunicorn is reachable on loopback only. See the [SSH and firewall guide](docs/phase-6-security.md) for the verification results and WSL NAT limits.
 
+## Health monitoring
+
+Run `./scripts/monitor.sh` from WSL to check CPU, memory, disk, and application health through Nginx. The script prints timestamped results and appends them to `logs/monitor.log`. See the [monitoring guide](docs/phase-7-monitoring.md) for threshold overrides and verification results.
+
 ## Planned work
-- Write Bash scripts to set up the server and monitor resource usage and application health.
+
+- Write a Bash script to set up the server on a fresh VM.
 - Develop in WSL 2 and verify the setup script on a fresh Ubuntu 24.04 VM.
 - Track project changes, reviews, and releases with Git and GitHub.
 
