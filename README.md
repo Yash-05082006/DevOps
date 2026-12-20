@@ -53,6 +53,10 @@ Run `./scripts/monitor.sh` from WSL to check CPU, memory, disk, and application 
 
 `scripts/setup.sh` deploys the application on Ubuntu 24.04, sets up Nginx, and applies SSH and UFW settings from a verified key login. Deployment and security setup were each verified twice on WSL. Fresh VM testing is still pending. See the [setup guide](docs/phase-8-setup.md) for the procedure and results. Use `./scripts/setup.sh --check` to verify an existing deployment without sudo.
 
+## Troubleshooting
+
+The [failure recovery guide](docs/phase-9-troubleshooting.md) records a controlled Gunicorn stop, the resulting Nginx 502 and monitoring warning, and the checks that confirmed both routes recovered. Run `./scripts/setup.sh --check` to verify the current service state and both routes through Nginx.
+
 ## Planned work
 
 - Verify the automated setup on a fresh Ubuntu 24.04 VM.
