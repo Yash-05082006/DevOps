@@ -41,9 +41,11 @@ The systemd service runs Gunicorn as `webapp` from a separate virtual environmen
 
 After [enabling the Nginx site](docs/phase-5-nginx.md), open [the welcome page](http://devops.localhost/) or [the health endpoint](http://devops.localhost/health). Requests go from the browser to Nginx on port 80, then to Gunicorn and Flask at `127.0.0.1:5000`. The deployed welcome page title comes from `APP_TITLE` in `/opt/devops/app.env`.
 
-## Planned work
+### Networking and server security
 
-- Use OpenSSH with key authentication and UFW to manage incoming access.
+SSH uses public key authentication. UFW allows inbound TCP ports 22, 80, and 443. Port 443 is reserved for future HTTPS, and Gunicorn is reachable on loopback only. See the [SSH and firewall guide](docs/phase-6-security.md) for the verification results and WSL NAT limits.
+
+## Planned work
 - Write Bash scripts to set up the server and monitor resource usage and application health.
 - Develop in WSL 2 and verify the setup script on a fresh Ubuntu 24.04 VM.
 - Track project changes, reviews, and releases with Git and GitHub.
