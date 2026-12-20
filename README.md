@@ -67,7 +67,10 @@ journalctl -u webapp.service -n 15 --no-pager
 ## Planned work
 
 - Verify the automated setup on a fresh Ubuntu 24.04 VM using the [fresh VM evidence checklist](docs/phase-8-setup.md#fresh-vm-evidence-checklist).
-- Track project changes, reviews, and releases with Git and GitHub.
+
+## Git workflow and release
+
+The [Git workflow guide](docs/phase-10-git-workflow.md) records both pull requests, the README conflict and its resolution, and the `v1.0` release checks.
 
 ## Project structure
 
